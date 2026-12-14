@@ -1,0 +1,8 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

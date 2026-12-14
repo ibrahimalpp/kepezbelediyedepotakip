@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+yedek/
+depo-yedek-*.json
