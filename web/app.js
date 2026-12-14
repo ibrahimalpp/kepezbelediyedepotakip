@@ -221,6 +221,7 @@ function renderDevices(main) {
       h("div", { className: "bar" },
         button("Düzenle", () => editDevice(d)),
         button("Arıza", () => showRepairs(d)),
+        button("Etiket", () => printLabels([d])),
         d.status === "Zimmetli" && button("Tutanak", () => printReport(d, false)),
         d.person && button("İade", () => returnDevice(d)),
         user.role === ADMIN && button("Sil", () => deleteDevice(d), "danger"))
@@ -238,6 +239,7 @@ function renderDevices(main) {
   main.append(h("div", { className: "bar" },
     button("+ Cihaz Ekle", () => editDevice(null), "primary"), search,
     select("status", "Tüm durumlar", STATUSES), select("department", "Tüm müdürlükler", data.departments),
+    button("Etiketleri Yazdır", () => printLabels(filteredDevices())),
     button("Excel'e Aktar", exportCsv)), list);
   draw();
 }
@@ -299,6 +301,19 @@ function printReport(device, isReturn) {
   ];
   $("print").replaceChildren(...content());
   $("dialog").replaceChildren(...content(), h("div", { className: "bar" },
+    button("Yazdır / PDF", () => window.print(), "primary"), button("Kapat", () => $("dialog").close())));
+  $("dialog").showModal();
+}
+
+// Cihazın üstüne ya da rafa yapıştırılacak etiketler.
+function printLabels(devices) {
+  if (!devices.length) return alert("Yazdırılacak cihaz yok.");
+  const labels = () => h("div", { className: "labels" }, devices.map(d => h("div", { className: "label" },
+    h("small", {}, "KEPEZ DEPO TAKİP"), h("b", {}, d.serial), h("span", {}, d.type),
+    h("span", {}, [d.brand, d.model].filter(Boolean).join(" ")),
+    h("span", {}, `Raf: ${d.location || "-"}`), h("span", {}, d.department || ""))));
+  $("print").replaceChildren(labels());
+  $("dialog").replaceChildren(h("h3", {}, `Etiketler (${devices.length})`), labels(), h("div", { className: "bar" },
     button("Yazdır / PDF", () => window.print(), "primary"), button("Kapat", () => $("dialog").close())));
   $("dialog").showModal();
 }

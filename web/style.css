@@ -29,6 +29,9 @@ dialog label > input, dialog label > select { display: block; width: 100%; margi
 .error { color: #a4161a; min-height: 1.2em; }
 .login { max-width: 340px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 10px; border: 1px solid #d8dee6; }
 .login input { display: block; width: 100%; margin-bottom: 10px; }
+.labels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.label { display: flex; flex-direction: column; width: 230px; padding: 10px; border: 1px dashed #000; font-size: 13px; color: #000; background: #fff; break-inside: avoid; }
+.label b { font-size: 20px; overflow-wrap: anywhere; }
 #print { display: none; }
 @media print {
   body { background: #fff; }
