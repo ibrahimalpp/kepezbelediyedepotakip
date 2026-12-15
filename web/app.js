@@ -130,14 +130,18 @@ function renderLogin() {
   const form = h("form", { className: "login" },
     h("h3", {}, firstRun ? "Yönetici hesabı oluştur" : "Giriş"), name, password,
     h("button", { type: "submit", className: "primary" }, firstRun ? "Oluştur" : "Giriş yap"), error,
-    firstRun && h("hr"),
-    firstRun && h("p", { className: "hint" }, "Sunum için: tek tıkla demo hesabı ve örnek veri hazırlar (kullanıcı: demo, şifre: demo1234)."),
-    firstRun && button("Demo verisiyle başla", async () => {
+    h("hr"),
+    h("p", { className: "hint" }, firstRun
+      ? "Sunum için: tek tıkla demo hesabı ve örnek veri hazırlar (kullanıcı: demo, şifre: demo1234)."
+      : "Şifreni hatırlamıyorsan: bu tarayıcıdaki tüm veriyi siler ve demo hesabıyla yeniden başlar (kullanıcı: demo, şifre: demo1234)."),
+    button(firstRun ? "Demo verisiyle başla" : "Sıfırla ve demo ile başla", async () => {
+      if (!firstRun && !confirm("Bu tarayıcıdaki tüm kayıtlar silinecek. Devam edilsin mi?")) return;
+      data = emptyData();
       await addUser("demo", "demo1234", ADMIN);
       user = data.users[0];
       page = "Özet";
       loadSample();
-    }, "primary"));
+    }, firstRun ? "primary" : ""));
   form.onsubmit = async event => {
     event.preventDefault();
     if (firstRun) await addUser(name.value.trim(), password.value, ADMIN);
