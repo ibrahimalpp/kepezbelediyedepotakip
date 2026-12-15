@@ -129,7 +129,15 @@ function renderLogin() {
   const error = h("p", { className: "error" });
   const form = h("form", { className: "login" },
     h("h3", {}, firstRun ? "Yönetici hesabı oluştur" : "Giriş"), name, password,
-    h("button", { type: "submit", className: "primary" }, firstRun ? "Oluştur" : "Giriş yap"), error);
+    h("button", { type: "submit", className: "primary" }, firstRun ? "Oluştur" : "Giriş yap"), error,
+    firstRun && h("hr"),
+    firstRun && h("p", { className: "hint" }, "Sunum için: tek tıkla demo hesabı ve örnek veri hazırlar (kullanıcı: demo, şifre: demo1234)."),
+    firstRun && button("Demo verisiyle başla", async () => {
+      await addUser("demo", "demo1234", ADMIN);
+      user = data.users[0];
+      page = "Özet";
+      loadSample();
+    }, "primary"));
   form.onsubmit = async event => {
     event.preventDefault();
     if (firstRun) await addUser(name.value.trim(), password.value, ADMIN);
@@ -479,29 +487,45 @@ function exportCsv() {
   download(`depo-${today()}.csv`, "﻿" + lines.map(l => l.join(";")).join("\r\n"), "text/csv;charset=utf-8");
 }
 
-// Gerçek kişi veya cihaz içermeyen, uydurma sunum verisi.
+// Gerçek kişi veya cihaz içermeyen, uydurma sunum verisi (marka adları genel donanım örneğidir).
 function loadSample() {
-  const soon = new Date();
-  soon.setDate(soon.getDate() + 20);
-  const sample = (serial, type, status, dep, person, warranty = "") => ({
-    id: data.nextId++, serial, type, status, department: data.departments[dep] ?? "", person,
-    brand: "Örnek", model: "Model " + serial.slice(-1), location: "Depo A", barcode: "", specs: "", note: "", warranty
+  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoDate(d); };
+  const dev = (serial, type, status, dep, person, brand, model, location, specs, warranty = "", note = "") => ({
+    id: data.nextId++, serial, type: data.types[type], status, department: data.departments[dep] ?? "", person,
+    brand, model, location, barcode: "", specs, note, warranty
   });
   data.devices = [
-    sample("ORNEK-001", data.types[0], "Zimmetli", 0, "Personel A"),
-    sample("ORNEK-002", data.types[1], "Zimmetli", 0, "Personel B", isoDate(soon)),
-    sample("ORNEK-003", data.types[2], "Depoda", 0, ""),
-    sample("ORNEK-004", data.types[3], "Arızalı", 2, ""),
-    sample("ORNEK-005", data.types[1], "Depoda", 4, ""),
-    sample("ORNEK-006", data.types[2], "Zimmetli", 2, "Personel C")
+    dev("KPZ-PC-001", 0, "Zimmetli", 0, "Ayşe K.", "Dell", "OptiPlex 3080", "Bilgi İşlem, 2. kat", "i5, 16 GB RAM, 512 GB SSD", day(400)),
+    dev("KPZ-PC-002", 0, "Zimmetli", 4, "Mehmet D.", "HP", "ProDesk 400 G7", "Mali Hizmetler, 1. kat", "i5, 8 GB RAM, 256 GB SSD", day(20)),
+    dev("KPZ-NB-003", 1, "Zimmetli", 2, "Fatma S.", "Lenovo", "ThinkPad E14", "Fen İşleri, saha ofisi", "i7, 16 GB RAM, 512 GB SSD", day(250)),
+    dev("KPZ-NB-004", 1, "Depoda", 0, "", "Asus", "ExpertBook B1", "Depo A / Raf 2", "i5, 8 GB RAM, 256 GB SSD", day(600)),
+    dev("KPZ-MN-005", 2, "Depoda", 0, "", "Philips", "243V7 24 inç", "Depo A / Raf 1", "", day(-40)),
+    dev("KPZ-MN-006", 2, "Zimmetli", 5, "Ali R.", "LG", "24MK430H", "Yazı İşleri, 3. kat", "", day(300)),
+    dev("KPZ-YZ-007", 3, "Arızalı", 2, "", "Brother", "HL-L2350DW", "Fen İşleri, 1. kat", "Lazer, ağ bağlantılı", day(-10), "Kağıt sıkıştırıyor"),
+    dev("KPZ-YZ-008", 3, "Zimmetli", 1, "Zeynep T.", "HP", "LaserJet Pro M404", "Destek Hizmetleri, zemin kat", "Lazer, ağ bağlantılı", day(150)),
+    dev("KPZ-TR-009", 4, "Depoda", 3, "", "Canon", "LiDE 300", "Depo A / Raf 3", "", ""),
+    dev("KPZ-AG-010", 5, "Depoda", 0, "", "TP-Link", "TL-SG1024 Switch", "Depo B / Raf 1", "24 port", day(700))
   ];
-  data.repairs = [{ deviceId: data.devices[3].id, date: today(), fault: "Kağıt sıkıştırıyor", sent: "", returned: "", work: "" }];
+  data.repairs = [
+    { deviceId: data.devices[6].id, date: day(-3), fault: "Kağıt sıkıştırıyor", sent: day(-2), returned: "", work: "" }
+  ];
   data.supplies = [
-    { id: data.nextId++, name: "Toner", quantity: 3, critical: 5 },
-    { id: data.nextId++, name: "Ağ kablosu", quantity: 40, critical: 10 },
-    { id: data.nextId++, name: "Mouse", quantity: 12, critical: 5 }
+    { id: data.nextId++, name: "Toner (HL-L2350)", quantity: 3, critical: 5 },
+    { id: data.nextId++, name: "Ağ kablosu (Cat6)", quantity: 40, critical: 10 },
+    { id: data.nextId++, name: "Mouse", quantity: 12, critical: 5 },
+    { id: data.nextId++, name: "Klavye", quantity: 8, critical: 4 }
   ];
-  log("-", "Örnek veri yüklendi");
+  const entry = (n, hour, item, action, detail) =>
+    ({ date: `${day(-n)} ${hour}`, item, action, detail, user: user.name });
+  data.history = [
+    entry(0, "09:40", "-", "Örnek veri yüklendi", ""),
+    entry(1, "15:20", "KPZ-YZ-007", "Arıza kaydı açıldı", "Kağıt sıkıştırıyor"),
+    entry(2, "11:05", "KPZ-NB-003", "Zimmetlendi", "Fatma S."),
+    entry(3, "14:30", "Toner (HL-L2350)", "Stok çıkışı", "2 adet"),
+    entry(5, "10:15", "KPZ-PC-002", "Zimmetlendi", "Mehmet D."),
+    entry(7, "16:45", "KPZ-NB-004", "Cihaz eklendi", "Depo A / Raf 2"),
+    entry(9, "09:20", "KPZ-PC-001", "Zimmetlendi", "Ayşe K.")
+  ];
   save();
   render();
 }

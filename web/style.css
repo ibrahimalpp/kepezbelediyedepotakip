@@ -43,3 +43,5 @@ dialog label > input, dialog label > select { display: block; width: 100%; margi
   #print .signatures { display: flex; justify-content: space-between; margin-top: 60px; text-align: center; line-height: 2.2; }
   #print .signatures div { width: 40%; }
 }
+.login hr { border: 0; border-top: 1px solid #d8dee6; margin: 16px 0; }
+.hint { font-size: 13px; color: #55657a; margin: 0 0 10px; }
