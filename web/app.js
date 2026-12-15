@@ -141,7 +141,8 @@ function renderLogin() {
       user = data.users[0];
       page = "Özet";
       loadSample();
-    }, firstRun ? "primary" : ""));
+    }, firstRun ? "primary" : ""),
+    h("p", { className: "hint" }, "Sürüm 3"));
   form.onsubmit = async event => {
     event.preventDefault();
     if (firstRun) await addUser(name.value.trim(), password.value, ADMIN);
